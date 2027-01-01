@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+runs/
+report/
+work/
+.DS_Store
+
+.sim/
+.fit/

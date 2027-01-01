@@ -1,0 +1,5 @@
+# Install with --no-deps after requirements.txt. See INSTALL.md.
+opencv-python-headless==4.12.0.88
+robosuite==1.4.1
+robomimic==0.3.0
+bddl==1.0.1
