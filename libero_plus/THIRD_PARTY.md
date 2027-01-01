@@ -6,5 +6,5 @@ The published assets page lists MIT terms for that dataset. This statement is li
 
 The [installation notes](INSTALL.md) refer to independently distributed projects including [robosuite](https://github.com/ARISE-Initiative/robosuite), [MuJoCo](https://github.com/google-deepmind/mujoco), [PyTorch](https://pytorch.org/), [OpenCV](https://opencv.org/), [NumPy](https://numpy.org/), [SciPy](https://scipy.org/), [scikit-image](https://scikit-image.org/), [Wand](https://docs.wand-py.org/) and [ImageMagick](https://imagemagick.org/). Their respective licenses apply. Install these dependencies separately.
 
-The Scene2Expert code and trained weights are released under the [MIT License](LICENSE). Copyright (c) 2027 Kangyun Zhou. Third-party software and assets remain under their respective licenses. The result is self-reported and does not imply endorsement by the benchmark maintainers.
+The Scene2Expert code and trained weights are released under the [MIT License](../LICENSE). Copyright (c) 2027 Kangyun Zhou. Third-party software and assets remain under their respective licenses. The result is self-reported and does not imply endorsement by the benchmark maintainers.
 

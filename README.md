@@ -14,9 +14,9 @@ GPT-6.3 Astra wrote and ran simulation programs that generated all neural traini
 - **8.48 MB** for the complete controller, including Python code, weights and configuration.
 - **9,768 successes in 10,030 native episodes**, one attempt per public variant.
 
-We rebuilt all 13 networks from newly generated simulations in an isolated workspace. The [training recipe](training/README.md) includes the original LIBERO revision, data generators and all 60 training and assembly jobs.
+We rebuilt all 13 networks from newly generated simulations in an isolated workspace. The [training recipe](libero_plus/training/README.md) includes the original LIBERO revision, data generators and all 60 training and assembly jobs.
 
-[**Read the four-page report**](docs/Scene2Expert.pdf) · [Run an episode](INSTALL.md) · [Inspect every result](results/episodes.csv) · [Train from simulation](training/README.md)
+[**Read the four-page report**](docs/Scene2Expert.pdf) · [Run an episode](libero_plus/INSTALL.md) · [Inspect every result](libero_plus/results/episodes.csv) · [Train from simulation](libero_plus/training/README.md)
 
 ## Scene2Expert — Compiling Embodied Intelligence into Tiny Neural Experts
 
@@ -40,7 +40,7 @@ Original LIBERO provides the calibrated workcells. We generated **437,400 traini
 
 The CNN finds an object in a **single 128 × 128 wrist RGB image**. Camera calibration and the measured wrist pose turn the detected pixel into a ray. The controller intersects that ray with a horizontal plane at the keypoint’s median height in the training scenes to locate the object horizontally. It can request another view if confidence is low.
 
-The policy receives **no depth image, segmentation mask, ground-truth object pose, contact flag or reward**. The source simulator supplies labels during training. At evaluation time, the runner initializes and scores each episode separately from action selection. [Observation fields](docs/PROTOCOL.md#controller-interface) · [Projection code](controller/s2e_wrist_projection.py)
+The policy receives **no depth image, segmentation mask, ground-truth object pose, contact flag or reward**. The source simulator supplies labels during training. At evaluation time, the runner initializes and scores each episode separately from action selection. [Observation fields](docs/PROTOCOL.md#controller-interface) · [Projection code](libero_plus/controller/s2e_wrist_projection.py)
 
 In [Long 710](docs/TRACE.md), the robot picked up the butter but missed the cream cheese. Its fingers closed to a gap of **1.08 mm**. The controller took another wrist image and selected a tilted grasp. The gap widened to **41.99 mm**, and the robot delivered the second item to the basket.
 
@@ -53,7 +53,7 @@ In [Long 710](docs/TRACE.md), the robot picked up the butter but missed the crea
 
 Each variant contributes one episode to the headline result. Giving the seven perturbation categories equal weight yields **97.50%**. Object layout changes account for 170 of the 262 failures. The controller uses wrist images, so the camera-viewpoint score tells us little about recognition from a perturbed external camera.
 
-[Seven perturbations](results/SCORES.md) · [Breakdown by suite and perturbation](results/suite_category.csv) · [Task families](results/families.csv) · [Numerical traces](examples/index.csv)
+[Seven perturbations](libero_plus/results/SCORES.md) · [Breakdown by suite and perturbation](libero_plus/results/suite_category.csv) · [Task families](libero_plus/results/families.csv) · [Numerical traces](libero_plus/examples/index.csv)
 
 ### How to interpret the result
 
@@ -61,17 +61,18 @@ We describe Scene2Expert as a **suite-conditioned hybrid controller built by an 
 
 **Language and development history.** A rule-based parser maps instructions to known tasks. It handles simulator suffixes and includes aliases informed by public LIBERO-Plus paraphrases. Open-ended language understanding is outside the scope of the small networks. A 560-episode public pilot informed work on texture augmentation and recovery. The full run includes those variants. The reported score describes the entire system, including its rules and this development history.
 
-[Method and parameter counts](docs/METHOD.md) · [Evaluation protocol](docs/PROTOCOL.md) · [Proposed benchmark entry](SUBMISSION.md)
+[Method and parameter counts](docs/METHOD.md) · [Evaluation protocol](docs/PROTOCOL.md) · [Proposed benchmark entry](libero_plus/SUBMISSION.md)
 
 ### Reproduce the score table
 
-Python's standard library is sufficient to summarize the recorded episodes.
+Start in the repository root. Python's standard library is sufficient to summarize the recorded episodes.
 
 ```bash
+cd libero_plus
 python summarize.py results/episodes.csv --out report
 ```
 
-To collect new rollouts, [install LIBERO-Plus and its assets](INSTALL.md). The first command runs the example above. The next two evaluate all four suites and summarize the results. Reuse the same output directory to resume an interrupted run.
+To collect new rollouts, follow the [installation instructions](libero_plus/INSTALL.md) and run the following commands from [libero_plus/](libero_plus). The first command runs the example above. The next two evaluate all four suites and summarize the results. Reuse the same output directory to resume an interrupted run.
 
 ```bash
 python run.py --libero-root "$PLUS_ROOT" --suite Long --id 710 --output runs/one
@@ -79,9 +80,9 @@ python run.py --libero-root "$PLUS_ROOT" --devices 0 --workers 1 --output runs/n
 python summarize.py runs/native --out runs/report
 ```
 
-[Controller entry point](controller/scene2expert.py) · [Training source](training/src) · [Third-party materials](THIRD_PARTY.md) · [MIT License](LICENSE)
+[Controller entry point](libero_plus/controller/scene2expert.py) · [Training source](libero_plus/training/src) · [Third-party materials](libero_plus/THIRD_PARTY.md) · [MIT License](LICENSE)
 
-The deployment size covers the 30 uncompressed files in [controller](controller). Dependencies, simulator assets, training code and result files are separate. Active parameters count distinct neural coefficients used at least once in an episode. The figures above are self-reported.
+The deployment size covers the 30 uncompressed files in [controller](libero_plus/controller). Dependencies, simulator assets, training code and result files are separate. Active parameters count distinct neural coefficients used at least once in an episode. The figures above are self-reported.
 
 ---
 

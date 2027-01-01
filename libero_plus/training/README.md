@@ -6,9 +6,10 @@ The sample files occupied 29.65 GB. The package provides the generators and trai
 
 ## 1. Prepare the source scenes
 
-Use Linux x86-64 and Python 3.10. Start from the root of this repository. The [source revision](https://github.com/Lifelong-Robot-Learning/LIBERO/tree/8f1084e3132a39270c3a13ebe37270a43ece2a01) comes from the original LIBERO archive used for this run. Use an empty directory on a local filesystem. Leave room for the checkout, the isolated source copy, the generated samples and intermediate files.
+Use Linux x86-64 and Python 3.10. Start in the repository root and run the following commands in the same shell. The [source revision](https://github.com/Lifelong-Robot-Learning/LIBERO/tree/8f1084e3132a39270c3a13ebe37270a43ece2a01) comes from the original LIBERO archive used for this run. Use an empty directory on a local filesystem. Leave room for the checkout, the isolated source copy, the generated samples and intermediate files.
 
 ```bash
+cd libero_plus
 export BUILD_ROOT="$PWD/work"
 mkdir -p "$BUILD_ROOT"
 git clone https://github.com/Lifelong-Robot-Learning/LIBERO.git "$BUILD_ROOT/checkout"
@@ -96,7 +97,7 @@ The arrays contain geometric labels in metres (xyz), pixels (uv), camera origin 
 
 After excluding motions outside the final candidate set, 1,915 parent states and 32,736 branches enter [the final ranking fit](src/s2e_fit_motion_ranker.py). A binary target supervises each tried candidate. Unobserved choices receive zero loss weight. The two [handoff datasets](src/s2e_label_handoffs.py) contain 31,712 hold and 26,704 release examples. Parent seeds group related continuations. Diagnostics use held-out seed groups before refitting on the entire eligible source pool. Source task types can occur in both folds.
 
-We compared three candidate sets in original LIBERO. The [prior selection rule](src/s2e_select_priors.py) fixed the upper-drawer motion described in [the method](../docs/METHOD.md). We used the baseline recovery model only during development. The deployed regrasp network trained on the 9,184 branches listed below.
+We compared three candidate sets in original LIBERO. The [prior selection rule](src/s2e_select_priors.py) fixed the upper-drawer motion described in [the method](../../docs/METHOD.md). We used the baseline recovery model only during development. The deployed regrasp network trained on the 9,184 branches listed below.
 
 | Additional branch set | Parents | Choices per parent | Branches | Target |
 | --- | ---: | ---: | ---: | --- |
@@ -108,4 +109,4 @@ During [regrasp collection](src/s2e_collect_regrasps.py), some initial grasps ar
 
 ### Training and evaluation boundary
 
-The neural training pipeline uses original LIBERO scenes and synthetic perturbations. Public LIBERO-Plus instructions informed the language rules, and pilot results influenced the choice to work on surface appearance and recovery. The deployed policy receives no benchmark outcome or hidden scene state. See the [development history](../docs/METHOD.md#development-boundary) and [controller interface](../docs/PROTOCOL.md#controller-interface).
+The neural training pipeline uses original LIBERO scenes and synthetic perturbations. Public LIBERO-Plus instructions informed the language rules, and pilot results influenced the choice to work on surface appearance and recovery. The deployed policy receives no benchmark outcome or hidden scene state. See the [development history](../../docs/METHOD.md#development-boundary) and [controller interface](../../docs/PROTOCOL.md#controller-interface).

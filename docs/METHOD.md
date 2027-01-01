@@ -1,6 +1,6 @@
 # Scene2Expert — Compiling Embodied Intelligence into Tiny Neural Experts
 
-[Overview](../README.md) · [Technical report](Scene2Expert.pdf) · [Training pipeline](../training/README.md) · [Protocol](PROTOCOL.md) · [Example](TRACE.md)
+[Overview](../README.md) · [Technical report](Scene2Expert.pdf) · [Training pipeline](../libero_plus/training/README.md) · [Protocol](PROTOCOL.md) · [Example](TRACE.md)
 
 ## An embodied intelligence compiler
 
@@ -48,10 +48,10 @@ The controller contains 21 Python modules, seven PyTorch checkpoints and two JSO
 
 ## From instruction to state
 
-1. [The parser](../controller/s2e_instruction.py) converts the suite and instruction into a role program. It normalizes punctuation, removes simulator suffixes and uses lexical tests in a fixed order. Unmatched inputs have no valid policy. The [adapter](../controller/scene2expert.py) translates the parser's order to the source ordering.
-2. [The schema](../controller/s2e_visual_groups.py) maps the route to one of seven visual groups. Object, Spatial and Goal each use one group. Long uses four, covering kitchen objects, food packages, cups and a study. The ranker encodes the inferred families as 0–39 in Object, Spatial, Goal and Long order. The public variant number is unavailable to the ranker.
-3. [Task roles](../controller/s2e_task_roles.py) identify required channels and a calibrated survey pose. Spatial has relationship-specific channels such as the bowl between two references. This design encodes known relations in supervision. It does not implement generic scene-graph reasoning.
-4. [Vision](../controller/s2e_wrist_projection.py) invokes a CNN at the survey pose. With a minimum channel score below 0.36, the controller may move to an alternate view, then retain the stronger estimate for each channel. A later physical failure can trigger another observation. Coordinates from earlier frames are reused between updates.
+1. [The parser](../libero_plus/controller/s2e_instruction.py) converts the suite and instruction into a role program. It normalizes punctuation, removes simulator suffixes and uses lexical tests in a fixed order. Unmatched inputs have no valid policy. The [adapter](../libero_plus/controller/scene2expert.py) translates the parser's order to the source ordering.
+2. [The schema](../libero_plus/controller/s2e_visual_groups.py) maps the route to one of seven visual groups. Object, Spatial and Goal each use one group. Long uses four, covering kitchen objects, food packages, cups and a study. The ranker encodes the inferred families as 0–39 in Object, Spatial, Goal and Long order. The public variant number is unavailable to the ranker.
+3. [Task roles](../libero_plus/controller/s2e_task_roles.py) identify required channels and a calibrated survey pose. Spatial has relationship-specific channels such as the bowl between two references. This design encodes known relations in supervision. It does not implement generic scene-graph reasoning.
+4. [Vision](../libero_plus/controller/s2e_wrist_projection.py) invokes a CNN at the survey pose. With a minimum channel score below 0.36, the controller may move to an alternate view, then retain the stronger estimate for each channel. A later physical failure can trigger another observation. Coordinates from earlier frames are reused between updates.
 
 ## Localization without depth
 
@@ -59,11 +59,11 @@ The only live sensory inputs to action selection are a 128 × 128 RGB image from
 
 The distinction matters for localization. We already know the camera mounting geometry and store the median world height of each keypoint channel from source training images. A detected pixel and the calibrated camera pose determine a viewing ray. The stored height supplies the additional constraint needed to estimate horizontal position. A mismatch in height can shift that estimate. The controller can take another wrist image, but it has no live depth measurement.
 
-See the [observation adapter](../controller/s2e_observation.py), [controller interface](../controller/scene2expert.py) and [projection implementation](../controller/s2e_wrist_projection.py).
+See the [observation adapter](../libero_plus/controller/s2e_observation.py), [controller interface](../libero_plus/controller/scene2expert.py) and [projection implementation](../libero_plus/controller/s2e_wrist_projection.py).
 
 ### From an RGB image to a world position
 
-[The CNN](../controller/s2e_keypoint_network.py) uses convolution, batch normalization and SiLU. Three resolution levels at 64, 32 and 16 pixels are fused by nearest-neighbor upsampling and concatenation with a coordinate grid. Sigmoid heatmaps are decoded using a squared-confidence centroid in a local neighborhood of the peak. A border penalty downweights near-edge predictions.
+[The CNN](../libero_plus/controller/s2e_keypoint_network.py) uses convolution, batch normalization and SiLU. Three resolution levels at 64, 32 and 16 pixels are fused by nearest-neighbor upsampling and concatenation with a coordinate grid. Sigmoid heatmaps are decoded using a squared-confidence centroid in a local neighborhood of the peak. A border penalty downweights near-edge predictions.
 
 For the current end-effector pose (p, R), the camera origin is **c = p + R [0.05, 0, −0.097]ᵀ** in metres. The 75° field of view and fixed camera axes turn a predicted pixel into a world-space ray d. Given the channel height h from source simulation, the position is **c + d (h − c_z) / d_z**. This makes camera calibration and the height prior explicit. Movable-object XY estimates come from image predictions. Fixed survey poses, fixture geometry and some absolute motion heights remain in the program.
 
@@ -71,16 +71,16 @@ The environment renders both cameras. The policy uses only wrist images, so its 
 
 ## Motion selection
 
-[State features](../controller/s2e_motion_features.py) combine a 40-way inferred task code, up to four XY locations, pairwise offsets and radial distances. Unused location slots are zero-filled. For a task t and a candidate k, n counts attempted source branches, h counts successes and c is the mean successful duration in control steps. The initial prior is
+[State features](../libero_plus/controller/s2e_motion_features.py) combine a 40-way inferred task code, up to four XY locations, pairwise offsets and radial distances. Unused location slots are zero-filled. For a task t and a candidate k, n counts attempted source branches, h counts successes and c is the mean successful duration in control steps. The initial prior is
 
 ```text
 P(t,k) = (h + 0.5) / (n + 1) − 0.00009 × c
 score  = 0.62 × P(t,k) + 0.38 × sigmoid(rank(state))[k]
 ```
 
-A zero-success candidate has zero duration penalty. Candidates with n below max(2, 0.33 × the task's largest n) receive a negative prior and are masked. A [source validation rule](../training/src/s2e_select_priors.py) can lock a candidate if an earlier candidate set wins by at least two successes and used only one action on the task. It locked upper-drawer placement to candidate 23. This rule fixes the motion choice for that family. Of the 40 families, 32 admit 16 candidates, four admit 32, three admit 96, and one admits a single candidate.
+A zero-success candidate has zero duration penalty. Candidates with n below max(2, 0.33 × the task's largest n) receive a negative prior and are masked. A [source validation rule](../libero_plus/training/src/s2e_select_priors.py) can lock a candidate if an earlier candidate set wins by at least two successes and used only one action on the task. It locked upper-drawer placement to candidate 23. This rule fixes the motion choice for that family. Of the 40 families, 32 admit 16 candidates, four admit 32, three admit 96, and one admits a single candidate.
 
-The [selector](../controller/s2e_motion_selection.py) picks one whole motion program. The [candidate sets](../controller/s2e_combined_motions.py) specify contact offsets, poses, ordering, transit clearances and release parameters. In 9,799 of 10,028 routed episodes the first choice was the most common one for its routed family. In 6,184 it matched the prior alone. Identical candidate numbers can still mean different trajectories as measured targets and tracking errors vary. The networks score predesigned alternatives. They do not output the complete seven-dimensional control stream.
+The [selector](../libero_plus/controller/s2e_motion_selection.py) picks one whole motion program. The [candidate sets](../libero_plus/controller/s2e_combined_motions.py) specify contact offsets, poses, ordering, transit clearances and release parameters. In 9,799 of 10,028 routed episodes the first choice was the most common one for its routed family. In 6,184 it matched the prior alone. Identical candidate numbers can still mean different trajectories as measured targets and tracking errors vary. The networks score predesigned alternatives. They do not output the complete seven-dimensional control stream.
 
 ## What the programs supply
 
@@ -91,17 +91,17 @@ The [selector](../controller/s2e_motion_selection.py) picks one whole motion pro
 | Goal | Drawer slide axis, contact geometry, offsets for plate, rack, switch and cabinet | Handle or object pose, selected motion, measured pull endpoint |
 | Long | Role order, destination binding, matched pair offsets and door mechanics | Vision, ranking, grip quality and selected recovery |
 
-Examples include [pushing a plate twice](../controller/s2e_edge_contacts.py) towards a point 210 mm from the stove reference, [placing two packages](../controller/s2e_transfer_geometry.py) at opposite basket offsets, [inserting a cup](../controller/s2e_contact_geometry.py) before closing a hinged door, and [pressing a lower drawer shut](../controller/s2e_manipulation.py) after placing a bowl. The dual-cup program assigns white and yellow-white cups to separate plate channels. Plans are written for these known tasks.
+Examples include [pushing a plate twice](../libero_plus/controller/s2e_edge_contacts.py) towards a point 210 mm from the stove reference, [placing two packages](../libero_plus/controller/s2e_transfer_geometry.py) at opposite basket offsets, [inserting a cup](../libero_plus/controller/s2e_contact_geometry.py) before closing a hinged door, and [pressing a lower drawer shut](../libero_plus/controller/s2e_manipulation.py) after placing a bowl. The dual-cup program assigns white and yellow-white cups to separate plate channels. Plans are written for these known tasks.
 
 ## Feedback and recovery
 
-[The geometric servo](../controller/s2e_servo.py) measures position error in world metres and orientation error as a rotation vector in radians. It multiplies these by 31 and 3.5, clips translation by the stage cap and rotation at ±0.9, and appends the gripper command. Typical completion thresholds are 7 mm and 0.087 rad after two steps. A stage can also end on its configured timeout. Holding continues to send control commands. Program completion never awards success.
+[The geometric servo](../libero_plus/controller/s2e_servo.py) measures position error in world metres and orientation error as a rotation vector in radians. It multiplies these by 31 and 3.5, clips translation by the stage cap and rotation at ±0.9, and appends the gripper command. Typical completion thresholds are 7 mm and 0.087 rad after two steps. A stage can also end on its configured timeout. Holding continues to send control commands. Program completion never awards success.
 
 The hold and release MLPs use the task, role and proprioceptive events from descent, grip, lift, carry and lower. Source lift labels require more than 38 mm of vertical motion. Release supervision uses episode outcome with role filtering and can reflect later failures.
 
 - For eligible grasps, a hold score below 0.27, finger gap under 4 mm and at least 105 steps left can trigger a retry. The single-transfer branch can switch to the next ranked candidate.
-- [Multi-stage recovery](../controller/s2e_regrasp_policy.py) revisits the survey pose and updates only the failed target when the detection is finite, confidence exceeds 0.19 and horizontal displacement is below 165 mm. The regrasp network scores 32 candidates. When the gripper stops more than 20 mm above a package, the [inclined-grasp network](../controller/s2e_inclined_grasps.py) selects from 64 alternatives. A second empty grasp can stop the plan.
+- [Multi-stage recovery](../libero_plus/controller/s2e_regrasp_policy.py) revisits the survey pose and updates only the failed target when the detection is finite, confidence exceeds 0.19 and horizontal displacement is below 165 mm. The regrasp network scores 32 candidates. When the gripper stops more than 20 mm above a package, the [inclined-grasp network](../libero_plus/controller/s2e_inclined_grasps.py) selects from 64 alternatives. A second empty grasp can stop the plan.
 - A release score below 0.55 with stored finger gap above 3 mm, XY tracking error above 27 mm and at least 24 steps left can trigger a lift, realignment and renewed descent.
-- After cup insertion and retraction, the [seating expert](../controller/s2e_policy.py) combines a 25-way score with a source success prior at weights 0.4 and 0.6. It adjusts transverse offset, height and tilt.
+- After cup insertion and retraction, the [seating expert](../libero_plus/controller/s2e_policy.py) combines a 25-way score with a source success prior at weights 0.4 and 0.6. It adjusts transverse offset, height and tilt.
 
 The full run triggered the multi-stage recovery routine in 160 episodes. Of these, 149 finished successfully, all in the same cheese-and-butter family. These counts describe the episodes that triggered recovery. Estimating how many retries changed the outcome requires a paired comparison. [A worked trace](TRACE.md) shows how the measurements affected one choice.

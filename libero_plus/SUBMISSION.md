@@ -22,4 +22,4 @@ We propose listing Scene2Expert as a **suite-conditioned hybrid controller built
 
 Please retain these conditions alongside the result. If the main track requires an end-to-end policy or excludes development on public variants, we welcome consideration in a separate systems category.
 
-[Technical report](docs/Scene2Expert.pdf) · [Training recipe](training/README.md) · [Run instructions](INSTALL.md) · [Per-episode results](results/episodes.csv) · [Protocol](docs/PROTOCOL.md)
+[Technical report](../docs/Scene2Expert.pdf) · [Training recipe](training/README.md) · [Run instructions](INSTALL.md) · [Per-episode results](results/episodes.csv) · [Protocol](../docs/PROTOCOL.md)

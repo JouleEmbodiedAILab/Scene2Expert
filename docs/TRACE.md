@@ -4,12 +4,14 @@ The robot had to place the butter and cream cheese in a basket. After it moved t
 
 This walkthrough uses Long 710 from the scored evaluation. The policy received the suite, instruction, wrist images and robot measurements. The simulator supplied the camera-viewpoint perturbation. No recorded actions or object poses were supplied to the policy.
 
+Run these commands from `libero_plus/` after following the [installation instructions](../libero_plus/INSTALL.md).
+
 ```bash
 python run.py --libero-root "$PLUS_ROOT" --suite Long --id 710 --output test --devices 0
 python summarize.py test --out table
 ```
 
-Use an available EGL device on your machine. The [recorded episode](../examples/Long_0710.npz) used seed 0, initial-state index 0 and ten settling actions. The parser selected family 6 in the Long suite. The motion ranker chose candidate 25.
+Use an available EGL device on your machine. The [recorded episode](../libero_plus/examples/Long_0710.npz) used seed 0, initial-state index 0 and ten settling actions. The parser selected family 6 in the Long suite. The motion ranker chose candidate 25.
 
 | Policy step | Measurement | Decision |
 | ---: | --- | --- |

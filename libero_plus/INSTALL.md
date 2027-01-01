@@ -2,6 +2,8 @@
 
 The measured configuration uses Linux x86-64, CPython 3.10.12, NVIDIA EGL, and a 128 × 128 image from each of two cameras. Each process needs access to a device that can create an OpenGL context. Neural inference runs on the CPU. The reported experiment used an existing installation. A clean-machine build with these commands has not been exercised.
 
+Start at the root of the Scene2Expert repository. Run the setup and evaluation commands in the same shell.
+
 ## Benchmark code and assets
 
 Use the [official LIBERO-Plus source](https://github.com/sylvestf/LIBERO-plus/tree/4976dc30028e805ff8094b55501d532c48fec182) and the [official asset distribution](https://huggingface.co/datasets/Sylvest/LIBERO-plus/tree/main). Follow the upstream access and attribution terms. Place the benchmark in its own directory. The commands below use the revision recorded in the source archive.
@@ -10,6 +12,7 @@ Use the [official LIBERO-Plus source](https://github.com/sylvestf/LIBERO-plus/tr
 git clone https://github.com/sylvestf/LIBERO-plus.git ../LIBERO-plus
 git -C ../LIBERO-plus checkout 4976dc30028e805ff8094b55501d532c48fec182
 export PLUS_ROOT="$(realpath ../LIBERO-plus)"
+cd libero_plus
 ```
 
 Obtain `assets.zip` from the distribution above. Extract it separately. If it contains nested directories, use the innermost directory named `assets` that contains the resource tree. Put it at `$PLUS_ROOT/libero/libero/assets` or link that directory there. Leave the supplied `bddl_files`, `init_files` and `benchmark` directories in place. No demonstration or RLDS archive is needed to run the controller.
@@ -32,7 +35,7 @@ The overlay follows the measured installation. OpenCV 4.12 metadata on Python 3.
 
 ## Commands
 
-All commands below start in the controller repository. Use an empty output directory for a new run. Use the same directory again to resume that run. A JSON record is written atomically after each variant. A saved failure or exception is a completed attempt. Resume skips all completed attempts. The per-variant lock is released by the OS if a process exits.
+Run these commands from `libero_plus/`. Use an empty output directory for a new run. Use the same directory again to resume that run. A JSON record is written atomically after each variant. A saved failure or exception is a completed attempt. Resume skips all completed attempts. The per-variant lock is released by the OS if a process exits.
 
 ```bash
 python run.py --libero-root "$PLUS_ROOT" --suite Long --id 710 --devices 0 --output runs/one
