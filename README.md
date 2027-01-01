@@ -1,10 +1,18 @@
 # **1.83M total parameters, fewer than 0.30M active parameters per episode, 97.39% success on LIBERO-Plus.**
 
+[![Scene2Expert by JouleLeap. The orange curve shows the end-effector height over 448 actions in Long 710. Open the grasp recovery walkthrough.](docs/scene2expert.png)](docs/TRACE.md)
+
+<p align="center">
+  <a href="docs/Scene2Expert.pdf"><strong>Technical report</strong></a> &nbsp;·&nbsp;
+  <a href="libero_plus/INSTALL.md"><strong>Quick start</strong></a> &nbsp;·&nbsp;
+  <a href="libero_plus/controller"><strong>Code &amp; weights</strong></a> &nbsp;·&nbsp;
+  <a href="libero_plus/training/README.md"><strong>Training</strong></a> &nbsp;·&nbsp;
+  <a href="libero_plus/results/episodes.csv"><strong>All 10,030 results</strong></a>
+</p>
+
 ### **Zero human demonstrations used in training.**
 
-### **The controller uses no depth maps, object positions, or contact signals from the simulator.**
-
-### **Agent-free execution.**
+**Agent-free execution.** The controller uses no depth maps, object positions, or contact signals from the simulator.
 
 The robot acts on **wrist RGB and proprioception**. It receives the suite and instruction once, then uses the end-effector pose and finger positions at every step. It requests a wrist image when it needs to locate an object or try again.
 
@@ -15,8 +23,6 @@ GPT-6.3 Astra wrote and ran simulation programs that generated all neural traini
 - **9,768 successes in 10,030 native episodes**, one attempt per public variant.
 
 We rebuilt all 13 networks from newly generated simulations in an isolated workspace. The [training recipe](libero_plus/training/README.md) includes the original LIBERO revision, data generators and all 60 training and assembly jobs.
-
-[**Read the four-page report**](docs/Scene2Expert.pdf) · [Run an episode](libero_plus/INSTALL.md) · [Inspect every result](libero_plus/results/episodes.csv) · [Train from simulation](libero_plus/training/README.md)
 
 ## Scene2Expert — Compiling Embodied Intelligence into Tiny Neural Experts
 
@@ -95,4 +101,4 @@ The deployment size covers the 30 uncompressed files in [controller](libero_plus
 <sub>We will soon share the performance of the Scene2Expert framework on real-robot tasks.</sub>
 
 <sub>Kangyun Zhou</sub><br>
-<sub>JouleLeap 焦耳阶跃</sub>&nbsp;&nbsp;<img src="docs/jouleleap.svg" width="112" align="middle" alt="JouleLeap logo">
+<sub>JouleLeap 焦耳阶跃</sub>&nbsp;&nbsp;<a href="https://github.com/JouleLeap"><img src="docs/jouleleap.svg" width="130" align="middle" alt="JouleLeap on GitHub"></a>
